@@ -1,0 +1,12 @@
+discord.py[voice]>=2.6
+yt-dlp[default]
+yandex-music
+vkpymusic
+spotipy
+aiohttp
+beautifulsoup4
+fastapi
+uvicorn
+websockets>=12,<14
+python-dotenv
+imageio-ffmpeg

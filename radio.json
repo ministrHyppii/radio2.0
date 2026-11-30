@@ -1,0 +1,21 @@
+{
+  "Comedy Radio": {"search": ["Comedy Radio", "Камеди Радио", "Comedy Radio Moscow"], "url": ""},
+  "Европа Плюс": {"search": ["Европа Плюс", "Europa Plus"], "url": ""},
+  "Русское радио": {"search": ["Русское радио", "Russkoe Radio"], "url": ""},
+  "Радио Рекорд": {"search": ["Радио Рекорд", "Radio Record"], "url": ""},
+  "Хит FM": {"search": ["Хит FM", "Hit FM"], "url": ""},
+  "DFM": {"search": ["DFM", "DFM Radio"], "url": ""},
+  "Love Radio": {"search": ["Love Radio", "Лав Радио"], "url": ""},
+  "Наше Радио": {"search": ["Наше Радио", "Nashe Radio"], "url": ""},
+  "Юмор FM": {"search": ["Юмор FM", "Humor FM"], "url": ""},
+  "Авторадио": {"search": ["Авторадио", "Avtoradio"], "url": ""},
+  "Дорожное радио": {"search": ["Дорожное радио", "Dorozhnoe Radio"], "url": ""},
+  "Ретро FM": {"search": ["Ретро FM", "Retro FM"], "url": ""},
+  "Energy": {"search": ["Radio Energy", "NRJ Russia", "Радио Energy"], "url": ""},
+  "Максимум": {"search": ["Радио Максимум", "Maximum Radio"], "url": ""},
+  "Монте-Карло": {"search": ["Монте-Карло", "Monte Carlo Radio"], "url": ""},
+  "Шансон": {"search": ["Радио Шансон", "Chanson"], "url": ""},
+  "Вести FM": {"search": ["Вести FM", "Vesti FM"], "url": ""},
+  "Business FM": {"search": ["Business FM", "Бизнес FM"], "url": ""},
+  "Радио Маяк": {"search": ["Радио Маяк", "Mayak"], "url": ""}
+}
