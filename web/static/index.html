@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Пульт</title>
+<style>
+:root{--ink:#0e1119;--panel:#161a26;--groove:#080a10;--metal:#cfd5e3;--sig:#4d9dff;--alert:#ff6b6b;--mut:#8a93a8;--line:#262d40;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--metal);font:15px/1.45 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{display:flex;gap:6px 18px;align-items:baseline;flex-wrap:wrap;padding:18px 20px 0;max-width:1280px;margin:auto}
+h1{margin:0;font-size:22px}
+header span{color:var(--mut);font-size:14px}
+main{display:grid;grid-template-columns:minmax(260px,1fr) minmax(320px,430px) minmax(280px,1fr);gap:16px;padding:16px 20px 32px;max-width:1280px;margin:auto}
+@media(max-width:960px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
+h2{margin:0 0 14px;font-size:14px;font-weight:600;color:var(--mut)}
+button,input,select{font:inherit;color:inherit}
+button{background:#232a3d;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+button:hover{background:#2c3550}
+button.on{background:var(--sig);border-color:var(--sig);color:#04101f}
+button.bad{color:var(--alert)}
+input[type=text],input[type=password],select{background:var(--groove);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+.cover{width:100%;max-width:240px;aspect-ratio:1;border-radius:8px;background:#222a3b center/cover}
+#title{font-size:22px;font-weight:700;color:var(--sig);margin:14px 0 2px;overflow-wrap:anywhere}
+#artist{color:var(--mut);min-height:1.4em}
+.time{display:flex;justify-content:space-between;color:var(--mut);font-size:13px}
+#scrub{width:100%;accent-color:var(--sig);margin:10px 0 2px}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.faders{display:flex;gap:6px;justify-content:space-between}
+.fader{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:13px;color:var(--mut)}
+.fader input{writing-mode:vertical-lr;direction:rtl;appearance:none;background:transparent;width:36px;height:200px;margin:0;cursor:pointer}
+.fader input::-webkit-slider-runnable-track{width:6px;border-radius:3px;background:var(--groove);box-shadow:0 0 0 1px var(--line)}
+.fader input::-moz-range-track{width:6px;border-radius:3px;background:var(--groove);box-shadow:0 0 0 1px var(--line)}
+.fader input::-webkit-slider-thumb{appearance:none;width:32px;height:16px;margin-left:-13px;border-radius:3px;border:1px solid #fff4;background:linear-gradient(#e4e8f2,#98a1b6);box-shadow:0 2px 6px #0009}
+.fader input::-moz-range-thumb{width:30px;height:14px;border-radius:3px;border:1px solid #fff4;background:linear-gradient(#e4e8f2,#98a1b6)}
+.fader output{color:var(--metal);font-weight:600}
+.pads{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:18px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.pane{display:none;gap:10px;flex-direction:column}
+.pane.show{display:flex}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:380px;overflow:auto}
+li{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--groove);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li button{padding:2px 9px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:5px 10px;font-size:13px}
+.empty{color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2a1f26;color:#ffd0d0;border:1px solid var(--alert);border-radius:8px;padding:10px 16px;max-width:90vw}
+</style>
+</head>
+<body>
+<header><h1>Пульт</h1><span id="state">Подключаюсь…</span><span id="exp"></span></header>
+<main>
+  <section class="card" aria-label="Дека">
+    <div class="cover" id="cover"></div>
+    <div id="title">Ничего не играет</div>
+    <div id="artist"></div>
+    <input type="range" id="scrub" min="0" max="0" step="1" value="0" aria-label="Перемотка" disabled>
+    <div class="time"><span id="cur">0:00</span><span id="dur"></span></div>
+    <div class="row">
+      <button data-a="prev" title="Предыдущий">⏮</button><button data-a="rew" title="−10 с">⏪</button>
+      <button id="pp" data-a="pause" title="Пауза / играть">⏸</button>
+      <button data-a="fwd" title="+10 с">⏩</button><button data-a="next" title="Следующий">⏭</button>
+    </div>
+    <div class="row">
+      <button id="shuf" data-a="shuffle">🔀</button><button id="loop" data-a="loop">🔁</button>
+      <button data-a="stop" title="Остановить">⏹</button><span></span><button class="bad" data-a="leave" title="Отключить бота">🚪</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Микшер">
+    <h2>Микшер</h2>
+    <div class="faders" id="faders"></div>
+    <div class="pads" id="pads"></div>
+    <div class="pads"><button data-a="reset">Сбросить всё</button><button data-a="unsync" id="unsync">Выключить синк</button></div>
+  </section>
+
+  <section class="card" aria-label="Библиотека">
+    <div class="tabs" id="tabs"></div>
+    <div class="pane" id="p-queue"><ul id="queue"></ul><button data-a="clear">Очистить очередь</button></div>
+    <div class="pane" id="p-find">
+      <form id="find" class="pane show"><input type="text" id="q" placeholder="Название или ссылка"><select id="src">
+        <option value="auto">Авто (YouTube)</option><option value="yandex">Яндекс Музыка</option><option value="vk">ВКонтакте</option>
+        <option value="youtube">YouTube</option><option value="soundcloud">SoundCloud</option><option value="hitmo">Hitmo</option>
+        <option value="spotify">Spotify</option><option value="zvuk">Звук (ссылка)</option></select><button class="on">Добавить</button></form>
+      <h2>Радио</h2><div class="chips" id="radio"></div>
+    </div>
+    <div class="pane" id="p-pl">
+      <form id="plsave" class="pane show"><input type="text" id="plname" placeholder="Название плейлиста"><button>Сохранить текущую очередь</button></form>
+      <ul id="pls"></ul>
+    </div>
+    <div class="pane" id="p-sync">
+      <p class="empty">Бот повторяет то, что ты слушаешь, и держит позицию трека.</p>
+      <div class="chips" id="syncs"></div>
+      <form id="link" class="pane show"><input type="password" id="ymtoken" placeholder="OAuth-токен Яндекса для ynison"><button id="linkbtn">Привязать</button></form>
+    </div>
+  </section>
+</main>
+<div id="toast" hidden></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const qs=new URLSearchParams(location.search);
+let T=qs.get('t');
+if(T){localStorage.t=T;history.replaceState(null,'','/')}else T=localStorage.t;
+
+const api=async(p,m='GET',b)=>{
+  const r=await fetch('/api/'+p,{method:m,headers:{'x-token':T||'','content-type':'application/json'},body:b?JSON.stringify(b):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw j.detail||'Ошибка';
+  return j;
+};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.id);toast.id=setTimeout(()=>t.hidden=true,3500)};
+const fmt=s=>{s=Math.max(0,s|0);return(s/60|0)+':'+String(s%60).padStart(2,'0')};
+const act=(a,v)=>api('do','POST',{a,v}).then(tick).catch(toast);
+
+const FADERS=[['vol','Громкость',0,200,5,v=>v+'%'],['bass','Бас',-12,12,1,v=>(v>0?'+':'')+v+' дБ'],
+  ['mid','Середина',-12,12,1,v=>(v>0?'+':'')+v+' дБ'],['treble','Верха',-12,12,1,v=>(v>0?'+':'')+v+' дБ'],['speed','Темп',50,150,5,v=>v+'%']];
+const FX=[['none','Чистый звук'],['nightcore','Nightcore'],['slowed','Slowed + reverb'],['8d','8D']];
+const SYNC=[['yandex','Яндекс (ynison)'],['agent','ПК-агент'],['discord','Статус Discord']];
+const TABS=[['queue','Очередь'],['find','Найти'],['pl','Плейлисты'],['sync','Синк']];
+
+FADERS.forEach(([id,name,min,max,step,f])=>{
+  const d=document.createElement('div');d.className='fader';
+  d.innerHTML=`<output id="o-${id}"></output><input type="range" id="f-${id}" min="${min}" max="${max}" step="${step}" aria-label="${name}"><span>${name}</span>`;
+  $('#faders').append(d);
+  const i=d.querySelector('input');
+  i.oninput=()=>{drag=true;$('#o-'+id).textContent=f(+i.value)};
+  i.onchange=()=>{drag=false;act(id,id==='speed'?i.value/100:+i.value)};
+});
+FX.forEach(([v,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.a='fx';b.dataset.v=v;b.id='fx-'+v;$('#pads').append(b)});
+SYNC.forEach(([v,n])=>{const b=document.createElement('button');b.textContent=n;b.id='sy-'+v;b.onclick=()=>act('sync',v);$('#syncs').append(b)});
+TABS.forEach(([id,n],k)=>{const b=document.createElement('button');b.textContent=n;b.id='t-'+id;b.onclick=()=>tab(id);$('#tabs').append(b);if(!k)tab(id)});
+function tab(id){TABS.forEach(([t])=>{$('#p-'+t).classList.toggle('show',t===id);$('#t-'+t).classList.toggle('on',t===id)})}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a,b.dataset.v)});
+
+let S=null,drag=false,t0=0,sigQ='',sigPl='';
+async function tick(){
+  try{S=await api('state');t0=performance.now();render()}
+  catch(e){$('#state').textContent=e}
+}
+function render(){
+  const s=S,c=s.cur;
+  $('#state').textContent=s.on?'Сервер: '+s.guild+(s.sync?' · синк: '+s.sync:''):'Зайди в голосовой канал — пульт подключится к боту сам';
+  $('#exp').textContent=s.expires?'Доступ до '+new Date(s.expires*1000).toLocaleDateString('ru'):'Доступ бессрочный';
+  $('#title').textContent=c?c.title:'Ничего не играет';
+  $('#artist').textContent=c?[c.artist,c.src].filter(Boolean).join(' · '):'';
+  $('#cover').style.backgroundImage=c&&c.thumb?'url("'+c.thumb.replace(/"/g,'%22')+'")':'';
+  $('#dur').textContent=c?(c.live?'эфир':fmt(c.dur)):'';
+  const sc=$('#scrub');sc.max=c?c.dur:0;sc.disabled=!c||c.live;
+  $('#pp').textContent=s.paused?'▶':'⏸';
+  $('#loop').textContent=s.loop==='track'?'🔂':'🔁';$('#loop').classList.toggle('on',s.loop!=='off');
+  if(!drag){FADERS.forEach(([id,,,,,f])=>{const v=id==='speed'?Math.round(s.speed*100):s[id];$('#f-'+id).value=v;$('#o-'+id).textContent=f(v)})}
+  FX.forEach(([v])=>$('#fx-'+v).classList.toggle('on',s.fx===v));
+  SYNC.forEach(([v])=>$('#sy-'+v).classList.toggle('on',s.sync===v));
+  $('#linkbtn').textContent=s.yandex?'Токен привязан · заменить':'Привязать';
+  const qj=JSON.stringify(s.queue||[]);
+  if(qj!==sigQ){sigQ=qj;const ul=$('#queue');ul.replaceChildren();
+    (s.queue||[]).forEach((t,i)=>{const li=document.createElement('li');const sp=document.createElement('span');sp.textContent=(i+1)+'. '+(t.artist?t.artist+' — ':'')+t.title;
+      const x=document.createElement('button');x.textContent='✕';x.title='Убрать';x.onclick=()=>act('remove',i);li.append(sp,x);ul.append(li)});
+    if(!(s.queue||[]).length){ul.innerHTML='<li class="empty">Очередь пуста</li>'}}
+  const pj=JSON.stringify(s.pl)+JSON.stringify(s.radio);
+  if(pj!==sigPl){sigPl=pj;const ul=$('#pls');ul.replaceChildren();
+    s.pl.forEach(p=>{const li=document.createElement('li');const sp=document.createElement('span');sp.textContent=p.name+' · '+p.n;
+      const go=document.createElement('button');go.textContent='▶';go.title='Загрузить в очередь';go.onclick=()=>api('pl/'+p.id+'/load','POST').then(tick).catch(toast);
+      const rm=document.createElement('button');rm.textContent='✕';rm.className='bad';rm.onclick=()=>api('pl/'+p.id,'DELETE').then(tick).catch(toast);
+      li.append(sp,go,rm);ul.append(li)});
+    if(!s.pl.length){ul.innerHTML='<li class="empty">Плейлистов нет</li>'}
+    const r=$('#radio');r.replaceChildren();
+    s.radio.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>api('radio','POST',{name:n}).then(tick).catch(toast);r.append(b)})}
+}
+setInterval(()=>{ // плавный бегунок между опросами
+  if(!S||!S.cur||drag)return;
+  const p=S.pos+(S.paused?0:(performance.now()-t0)/1000*S.rate);
+  $('#cur').textContent=fmt(p);if(!S.cur.live)$('#scrub').value=Math.min(p,S.cur.dur);
+},250);
+$('#scrub').oninput=()=>drag=true;
+$('#scrub').onchange=e=>{drag=false;act('seekto',+e.target.value)};
+
+$('#find').onsubmit=e=>{e.preventDefault();const q=$('#q').value.trim();if(!q)return;
+  api('play','POST',{q,source:$('#src').value}).then(()=>{$('#q').value='';tick()}).catch(toast)};
+$('#plsave').onsubmit=e=>{e.preventDefault();api('pl','POST',{name:$('#plname').value}).then(()=>{$('#plname').value='';tick()}).catch(toast)};
+$('#link').onsubmit=e=>{e.preventDefault();const token=$('#ymtoken').value.trim();if(!token)return;
+  api('link','POST',{service:'yandex',token}).then(()=>{$('#ymtoken').value='';tick()}).catch(toast)};
+
+tick();setInterval(tick,1500);
+</script>
+</body>
+</html>
