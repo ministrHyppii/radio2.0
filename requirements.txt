@@ -10,3 +10,5 @@ uvicorn
 websockets>=12,<14
 python-dotenv
 imageio-ffmpeg
+ffmpeg-python
+deno
