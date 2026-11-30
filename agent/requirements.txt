@@ -1,0 +1,6 @@
+winsdk; python_version < "3.13"
+winrt-runtime; python_version >= "3.13"
+winrt-Windows.Media.Control; python_version >= "3.13"
+winrt-Windows.Foundation; python_version >= "3.13"
+winrt-Windows.Foundation.Collections; python_version >= "3.13"
+winrt-Windows.Storage.Streams; python_version >= "3.13"
