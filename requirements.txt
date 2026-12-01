@@ -12,3 +12,4 @@ python-dotenv
 imageio-ffmpeg
 ffmpeg-python
 deno
+libopus0
