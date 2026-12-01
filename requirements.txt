@@ -13,3 +13,4 @@ imageio-ffmpeg
 ffmpeg-python
 deno
 libopus0
+discord.py[voice]
